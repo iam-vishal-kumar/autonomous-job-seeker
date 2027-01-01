@@ -1,0 +1,59 @@
+[project]
+name = "careersync-backend"
+version = "0.1.0"
+description = "CareerSync AI backend: FastAPI API, LangGraph agents, MCP servers and Celery workers"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.170,<1",
+  "uvicorn[standard]>=0.30",
+  "sqlalchemy>=2.1,<3",
+  "alembic>=1.20,<2",
+  "psycopg[binary,pool]>=3.3,<4",
+  "pydantic[email]>=2.14,<3",
+  "pydantic-settings>=2.6",
+  "python-multipart>=0.0.20",
+  "pyjwt>=2.15,<3",
+  "argon2-cffi>=25.1",
+  "cryptography>=46",
+  "redis>=6",
+  "celery>=5.7,<6",
+  "httpx>=0.28",
+  "anthropic>=2.25,<3",
+  "langgraph>=1.3,<2",
+  "langgraph-checkpoint-postgres>=3.3,<4",
+  "mcp>=2.4,<3",
+  "pypdf>=7,<8",
+  "python-docx>=1.2,<2",
+  "reportlab>=5,<6",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=9,<10",
+  "pytest-cov",
+  "ruff",
+  "fakeredis[lua]",
+  "pixeltable-pgserver>=0.7.2",
+  "pytest-xdist>=3.9.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["live: calls real external services (deselected unless -m live)"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["B008", "E501", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"scripts/*" = ["S"]

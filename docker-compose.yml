@@ -1,0 +1,151 @@
+# CareerSync AI. Needs a .env file: see DEPLOYMENT.md.
+#   docker compose up -d --build
+name: careersync
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+x-backend: &backend
+  image: careersync-backend
+  build: ./backend
+  env_file: .env
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-careersync}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-careersync}
+    REDIS_URL: redis://redis:6379/0
+    FRONTEND_URL: ${SITE_URL:-http://localhost}
+    PUBLIC_API_URL: ${SITE_URL:-http://localhost}
+    CORS_ORIGINS: ${SITE_URL:-http://localhost}
+    TRUST_PROXY_HEADERS: "true"
+    LOG_JSON: "true"
+    MCP_TRANSPORT: http
+    MCP_HTTP_BASE_URL: http://mcp:8100
+    MCP_PUBLIC_URL: ${SITE_URL:-http://localhost}/mcp
+    MCP_ALLOWED_HOSTS: mcp:8100,127.0.0.1:8100
+  volumes: ["uploads:/srv/var/uploads"]
+  restart: unless-stopped
+  stop_grace_period: 60s
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-careersync}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-careersync}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    # The queue must never lose tasks to eviction.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *logging
+
+  # Runs once at every start and is safe to repeat.
+  migrate:
+    <<: *backend
+    command: ["python", "-m", "app.cli", "migrate"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ready', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 20s
+
+  mcp:
+    <<: *backend
+    command: ["python", "-m", "app.mcp_servers", "--http", "--host", "0.0.0.0", "--port", "8100"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=${WORKER_CONCURRENCY:-2}"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      mcp: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME -t 10"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 40s
+
+  # Exactly one of these may run.
+  scheduler:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=INFO", "--pidfile=", "--schedule=/srv/var/beat/schedule"]
+    volumes: ["beat:/srv/var/beat"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  frontend:
+    image: careersync-frontend
+    build: ./frontend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/login"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 10s
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  nginx:
+    image: nginx:1.28-alpine
+    ports: ["${HTTP_PORT:-80}:80"]
+    volumes:
+      - ./infra/nginx/http.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./infra/nginx/app.inc:/etc/nginx/app.inc:ro
+    depends_on:
+      backend: { condition: service_healthy }
+      frontend: { condition: service_healthy }
+      mcp: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  postgres:
+  redis:
+  uploads:
+  beat:

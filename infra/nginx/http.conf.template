@@ -1,0 +1,9 @@
+limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;
+# Without query strings, which can hold sign-in codes.
+log_format noquery '$remote_addr [$time_iso8601] "$request_method $uri" $status $body_bytes_sent $request_time';
+
+server {
+    listen 80 default_server;
+    server_name _;
+    include /etc/nginx/app.inc;
+}

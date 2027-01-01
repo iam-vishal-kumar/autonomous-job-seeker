@@ -1,0 +1,24 @@
+# HTTPS on a server. Get the first certificate as described in DEPLOYMENT.md, then:
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+services:
+  nginx:
+    ports: ["443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      # The same target as in docker-compose.yml, so this file replaces the HTTP-only one.
+      - ./infra/nginx/https.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme:/var/www/acme:ro
+    # Reload twice a day so that renewed certificates are used.
+    command: ["/bin/sh", "-c", "while :; do sleep 12h; nginx -s reload; done & exec nginx -g 'daemon off;'"]
+
+  certbot:
+    image: certbot/certbot:v5.1.0
+    volumes: ["letsencrypt:/etc/letsencrypt", "acme:/var/www/acme"]
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/acme --quiet; sleep 12h & wait $$!; done"]
+    restart: unless-stopped
+
+volumes:
+  letsencrypt:
+  acme:

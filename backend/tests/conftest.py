@@ -1,6 +1,6 @@
 """Tests run against a real PostgreSQL server and a Redis server (see scripts/dev_services.py).
 
-Two things are stand-ins, and are named so: `FakeClaude` answers in place of the Claude API, and `FakeSource` in
+Two things are stand-ins, and are named so: `FakeGemini` answers in place of the Gemini API, and `FakeSource` in
 place of the job sites. MCP calls go through real servers over authenticated HTTP.
 """
 
@@ -32,7 +32,7 @@ os.environ.update({
     "REDIS_URL": f"{REDIS}/{1 + int(WORKER.removeprefix('gw')) % 14}",
     "JWT_SECRET": "test-jwt-secret-" + "a" * 32, "MCP_TOKEN_SECRET": "test-mcp-secret-" + "b" * 32,
     "ENCRYPTION_KEY": "test-encryption-key-" + "c" * 32,
-    "ANTHROPIC_API_KEY": "", "ANTHROPIC_BASE_URL": "",
+    "GEMINI_API_KEY": "", "GEMINI_BASE_URL": "", "GEMINI_MODEL": "gemini-helium",
     "GOOGLE_CLIENT_ID": "", "GOOGLE_CLIENT_SECRET": "", "MICROSOFT_CLIENT_ID": "", "MICROSOFT_CLIENT_SECRET": "",
     "ADZUNA_APP_ID": "", "ADZUNA_APP_KEY": "", "USAJOBS_EMAIL": "", "USAJOBS_API_KEY": "", "GREENHOUSE_SUBMIT_KEYS": "{}",
     "AUTH_RATE_LIMIT_PER_MINUTE": "10", "RATE_LIMIT_PER_MINUTE": "240", "MCP_TRANSPORT": "http", "MCP_HTTP_BASE_URL": f"http://127.0.0.1:{MCP_PORT}",
@@ -52,7 +52,7 @@ from app.models import Base  # noqa: E402
 from app.providers.registry import PROVIDERS  # noqa: E402
 from app.services import jobs as job_service  # noqa: E402
 from app.workers.celery_app import celery_app  # noqa: E402
-from tests.fakes import FakeClaude, FakeSource  # noqa: E402
+from tests.fakes import FakeGemini, FakeSource  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -111,20 +111,21 @@ def source(monkeypatch) -> FakeSource:
 
 
 @pytest.fixture(scope="session")
-def _claude_server():
-    server = FakeClaude()
+def _gemini_server():
+    server = FakeGemini()
     yield server
     server.stop()
 
 
 @pytest.fixture
-def claude(_claude_server, monkeypatch) -> FakeClaude:
-    _claude_server.reset()
+def gemini(_gemini_server, monkeypatch) -> FakeGemini:
+    _gemini_server.reset()
     settings = get_settings()
-    monkeypatch.setattr(settings, "anthropic_api_key", "test-key")
-    monkeypatch.setattr(settings, "anthropic_base_url", _claude_server.url)
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(settings, "gemini_retry_seconds", 0.05)
+    monkeypatch.setattr(settings, "gemini_base_url", _gemini_server.url)
     ai_client._client.cache_clear()
-    yield _claude_server
+    yield _gemini_server
     ai_client._client.cache_clear()
 
 

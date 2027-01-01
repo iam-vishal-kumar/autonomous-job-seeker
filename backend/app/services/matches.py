@@ -26,14 +26,14 @@ class SemanticFit(BaseModel):
 
 
 def analyze(db: Session, user_id: uuid.UUID, job_id: uuid.UUID) -> JobMatch:
-    """Add Claude's reading of the fit next to the rule-based score. The score itself does not change."""
+    """Add Gemini's reading of the fit next to the rule-based score. The score itself does not change."""
     ai.require_ai()
     job = get_job(db, user_id, job_id)
     match = matching.match_jobs(db, user_id, [job_id])[0] if job.is_active else get_match(db, user_id, job_id)
     snap = profiles.snapshot(db, user_id)
     db.commit()
     answer, model = ai.generate(
-        f"<candidate>\n{ai.as_json(snap)}\n</candidate>\n\n{ai.tagged('job_listing', job.title + chr(10) + job.description[:20_000])}\n\n"
+        f"{ai.candidate(snap)}\n\n{ai.tagged('job_listing', job.title + chr(10) + job.description[:20_000])}\n\n"
         "Assess how the candidate fits this job.",
         SemanticFit,
         system="You assess fit for the candidate's own use. Be candid about gaps. Never estimate the chance of being hired.",

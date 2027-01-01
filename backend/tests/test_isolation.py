@@ -8,7 +8,7 @@ SHARED = {"users", "job_sources", "jobs", "mcp_servers", "dead_letter_tasks", "r
 
 
 @pytest.fixture
-def owned(seeker, job_ids, claude):
+def owned(seeker, job_ids, gemini):
     """One of everything, owned by `seeker`."""
     version = seeker("POST", "/resumes/generate", 201, json={"use_ai": False})
     app = seeker("POST", "/applications", 201, json={"job_id": job_ids[0]})

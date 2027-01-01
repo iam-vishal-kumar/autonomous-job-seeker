@@ -155,7 +155,7 @@ export function Practice() {
           {!job && <Field label="Or for a role">{(p) => <Input {...p} value={role} onChange={(e) => setRole(e.target.value)} placeholder="e.g. Data analyst" />}</Field>}
           <Field label="Questions">{(p) => <Choice {...p} value={count} onChange={setCount} options={["3", "6", "10"]} />}</Field>
           <BusyButton type="submit" busy={create.isPending} disabled={!job && !role.trim()}>Create questions</BusyButton>
-          <p className="text-xs text-muted-foreground">Claude writes the questions and gives feedback on your answers.</p>
+          <p className="text-xs text-muted-foreground">Gemini writes the questions and gives feedback on your answers.</p>
         </form>
       </Panel>
       <Panel title="Your practice interviews">

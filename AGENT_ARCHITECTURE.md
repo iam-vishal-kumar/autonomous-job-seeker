@@ -110,22 +110,23 @@ A job search does not submit anything. It starts one separate `application` run 
 
 | Concern | Solution |
 | --- | --- |
-| Endless loops | The graph has no cycles, stops after 25 steps, and Claude's tool loop is limited to 8 turns |
+| Endless loops | The graph has no cycles, stops after 25 steps, and Gemini's tool loop is limited to 8 turns |
 | Temporary failures | Up to 3 attempts with growing pauses, continuing from the failed step rather than the start |
 | Hanging steps | 300 seconds per step, plus timeouts on every network call |
 | A worker that dies | The task is delivered again, and `sweep_runs` picks up abandoned runs every 5 minutes |
 | Permanent failures | The run is marked failed with a readable reason, and the task is recorded in `dead_letter_tasks` for administrators |
 | Cancelling | Checked before every step |
-| Two users | The user id comes from the run and is inside each MCP token, never from Claude |
+| Two users | The user id comes from the run and is inside each MCP token, never from Gemini |
 
-## Where Claude is used, and where it is not
+## Where Gemini is used, and where it is not
 
-Discovery, cleaning, duplicate detection, scoring, validation, approvals and submission are ordinary code. Claude writes and judges text: match analysis, resumes, cover letters, email classification, interview questions and career plans. Without an API key the first group keeps working, and the application workflow continues without a letter and says so.
+Discovery, cleaning, duplicate detection, scoring, validation, approvals, submission and the sorting of recruitment email are ordinary code. Email is sorted by keyword rules (`categorize` in `app/services/emails.py`). Gemini writes and judges text: reading uploaded resumes, match analysis, resumes, cover letters, follow-up emails, mock interviews, profile reviews and career plans. Only the Career Coach lets Gemini choose which tools to call. Without an API key the first group keeps working, and the application workflow continues without a letter and says so.
 
-- Requests use the official Anthropic SDK with structured outputs, validated by Pydantic.
-- **Facts are checked after writing.** Employers, titles, dates, degrees and certificates in a resume always come from the database; Claude can only reword and reorder. `app/services/facts.py` then looks for numbers and known skills that your profile does not contain. A reworded passage with any of them is dropped and your own wording kept. A cover letter gets one more try and is then discarded. This cannot catch every exaggeration in free text, so read each document before you approve it.
+- Requests use Google's official `google-genai` library (Interactions API) with structured outputs, validated by Pydantic. `store=false` tells Google not to keep requests for later turns.
+- **Contact details stay on the server.** Your name, phone number, email address and personal links are taken out of the profile before it is sent, and email addresses are removed from all text. Your name is added to letters and emails afterwards. An uploaded resume loses its email address, phone number, LinkedIn and GitHub links, but the name and other text in it are sent.
+- **Facts are checked after writing.** Employers, titles, dates, degrees and certificates in a resume always come from the database; Gemini can only reword and reorder. `app/services/facts.py` then looks for numbers and known skills that your profile does not contain. A reworded passage with any of them is dropped and your own wording kept. A cover letter gets one more try and is then discarded. This cannot catch every exaggeration in free text, so read each document before you approve it.
 - Job descriptions and emails are untrusted text. They are marked as data in prompts, and no agent that reads them can submit or send: that needs an approval recorded by you.
 
 ## Match score
 
-`app/services/matching.py` compares skills (45), role (15), experience (15), location (10), projects (5), employment type (5) and education (5). Parts with no data are left out and the rest scaled up; if little is known, the score is capped. Claude can add an explanation but does not change the number. The score describes the fit between two texts. It is not a chance of being hired.
+`app/services/matching.py` compares skills (45), role (15), experience (15), location (10), projects (5), employment type (5) and education (5). Parts with no data are left out and the rest scaled up; if little is known, the score is capped. Gemini can add an explanation but does not change the number. The score describes the fit between two texts. It is not a chance of being hired.

@@ -1,6 +1,5 @@
 """The agents' steps. Each belongs to one agent and may only use that agent's MCP tools."""
 
-import json
 import uuid
 from datetime import timedelta
 
@@ -74,7 +73,7 @@ class ProfileReview(BaseModel):
 @agent_step("profile_intelligence")
 def review_profile(step: Step):
     review, model = ai.generate(
-        f"<candidate>\n{ai.as_json(step.state['profile'])}\n</candidate>\n\nReview this profile for a job search.",
+        f"{ai.candidate(step.state['profile'])}\n\nReview this profile for a job search.",
         ProfileReview,
         system="You are a careful career adviser. Suggest wording, never new facts.",
     )
@@ -124,7 +123,7 @@ def match_jobs(step: Step):
 
 @agent_step("job_matching")
 def analyse_matches(step: Step):
-    """Add Claude's reading of the fit for the best few. A failure here never stops the search."""
+    """Add Gemini's reading of the fit for the best few. A failure here never stops the search."""
     done, warnings = 0, []
     for item in step.state["shortlist"][:ANALYSE_TOP]:
         try:
@@ -397,7 +396,7 @@ def measure_skill_gaps(step: Step):
 
 @agent_step("career_coach")
 def coach(step: Step):
-    """Claude decides which records to read. Its tools are the coach's MCP tools, and nothing else."""
+    """Gemini decides which records to read. Its tools are the coach's MCP tools, and nothing else."""
     allowed = AGENT_TOOLS["career_coach"]
     server_of, tools = {}, []
     for server in sorted({s for s, _ in allowed}):
@@ -412,7 +411,7 @@ def coach(step: Step):
         if name == "search_jobs":
             arguments.pop("refresh", None)  # reading stored jobs is enough here, and fast
         try:
-            text = json.dumps(step.call(server_of[name], name, **arguments), ensure_ascii=False)
+            text = ai.as_json(ai.without_contact(step.call(server_of[name], name, **arguments)))
         except AppError as exc:
             return exc.message, True
         return (text if len(text) < 30_000 else text[:30_000] + "... (cut)"), False

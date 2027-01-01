@@ -149,7 +149,7 @@ function RunSheet({ id, onClose }: { id: string; onClose: () => void }) {
 function Agents({ data, onStart }: { data: AgentCenter; onStart: (workflow: string) => void }) {
   return (
     <div className="space-y-6">
-      {!data.ai_configured && <p className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm"><strong>Claude is not connected.</strong> Set ANTHROPIC_API_KEY on the server to use the workflows marked “Needs Claude”. Finding jobs, scoring and preparing applications work without it.</p>}
+      {!data.ai_configured && <p className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm"><strong>Gemini is not connected.</strong> Set GEMINI_API_KEY on the server to use the workflows marked “Needs Gemini”. Finding jobs, scoring and preparing applications work without it.</p>}
       <section>
         <h2 className="mb-3 text-lg font-semibold">Start a workflow</h2>
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -157,7 +157,7 @@ function Agents({ data, onStart }: { data: AgentCenter; onStart: (workflow: stri
             <li key={w.key}><Panel className="flex h-full flex-col gap-3">
               <div><h3 className="font-medium">{label(w.key)}</h3><p className="mt-1 text-sm text-muted-foreground">{w.description}</p></div>
               <div className="mt-auto flex items-center justify-between gap-2">
-                <span className="text-xs text-muted-foreground">{w.needs_ai && !data.ai_configured ? "Needs Claude" : ""}</span>
+                <span className="text-xs text-muted-foreground">{w.needs_ai && !data.ai_configured ? "Needs Gemini" : ""}</span>
                 <Button size="sm" disabled={w.needs_ai && !data.ai_configured} aria-label={`Start: ${label(w.key)}`} onClick={() => onStart(w.key)}><Play />Start</Button>
               </div>
             </Panel></li>

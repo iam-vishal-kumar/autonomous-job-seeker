@@ -192,7 +192,7 @@ def start_mock(
         raise Invalid("Choose a job or enter a role")
     db.commit()
     answer, _ = ai.generate(
-        f"<candidate>\n{ai.as_json(snap)}\n</candidate>\n\n{target}\n\nWrite {count} interview questions, from warm-up to hard.",
+        f"{ai.candidate(snap)}\n\n{target}\n\nWrite {count} interview questions, from warm-up to hard.",
         QuestionSet,
         system="You are an experienced interviewer. Mix question types to suit the role and refer to the candidate's real background.",
     )

@@ -46,13 +46,13 @@ class Settings(BaseSettings):
     upload_dir: Path = BACKEND_DIR / "var" / "uploads"
     max_upload_mb: int = 5
 
-    # Claude
-    anthropic_api_key: str = ""
-    anthropic_model: str = "claude-opus-5-6"
-    anthropic_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
-    anthropic_base_url: str = ""
-    anthropic_timeout_seconds: float = 180.0
-    anthropic_enable_fallbacks: bool = True
+    # Gemini
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-helium"
+    gemini_thinking_level: Literal["minimal", "low", "medium", "high", "xhigh"] = "medium"
+    gemini_base_url: str = ""
+    gemini_timeout_seconds: float = 120.0
+    gemini_retry_seconds: float = 2.0
 
     # Job sources
     greenhouse_boards: CsvList = ["gitlab", "stripe", "databricks", "figma"]
@@ -118,7 +118,7 @@ class Settings(BaseSettings):
 
     @property
     def ai_configured(self) -> bool:
-        return bool(self.anthropic_api_key)
+        return bool(self.gemini_api_key)
 
     @property
     def psycopg_dsn(self) -> str:

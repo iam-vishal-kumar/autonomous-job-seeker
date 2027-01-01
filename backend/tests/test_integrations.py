@@ -1,7 +1,7 @@
 """Google and Microsoft, answered by a local stand-in. Checks our requests and our handling of answers."""
 
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -198,10 +198,11 @@ def test_interview_validation(seeker):
 
 
 def test_microsoft_mail(seeker, provider):
+    received = (datetime.now(UTC) - timedelta(days=2)).isoformat()  # older mail is skipped
     connect(seeker, "microsoft")
     provider.routes = {
         "GET /messages": {"value": [{"id": "x1", "subject": "Unfortunately", "bodyPreview": "we will not move forward with your application",
-                                     "from": {"emailAddress": {"name": "HR", "address": "hr@example.com"}}, "receivedDateTime": "2026-12-01T10:00:00Z"}]},
+                                     "from": {"emailAddress": {"name": "HR", "address": "hr@example.com"}}, "receivedDateTime": received}]},
     }  # fmt: skip
     assert seeker("POST", "/email/sync", 200)["checked"] == 1
     assert seeker("GET", "/email/messages", 200)["items"][0]["category"] == "rejection"

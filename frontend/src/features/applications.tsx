@@ -206,7 +206,7 @@ function FollowUpDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
-        <DialogHeader><DialogTitle>Draft a follow-up</DialogTitle><DialogDescription>Claude writes a short email about one application. You edit and approve it.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Draft a follow-up</DialogTitle><DialogDescription>Gemini writes a short email about one application. You edit and approve it.</DialogDescription></DialogHeader>
         <Field label="Application" hint="Only applications you submitted are listed.">{(p) => <Choice {...p} value={app} onChange={setApp} options={(apps.data?.items ?? []).filter((a) => a.submitted_at).map((a) => ({ value: a.id, label: `${a.job_title} – ${a.company}` }))} />}</Field>
         <DialogFooter><BusyButton busy={write.isPending} disabled={!app} onClick={() => write.mutate()}><Sparkles />Write draft</BusyButton></DialogFooter>
       </DialogContent>

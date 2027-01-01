@@ -255,7 +255,7 @@ export function Chips({ items, tone = "plain", empty }: { items: string[]; tone?
   return <div className="flex flex-wrap gap-1.5">{items.map((t) => <span key={t} className={cn("rounded-full px-2.5 py-0.5 text-xs", TONES[tone])}>{t}</span>)}</div>;
 }
 
-/** Text written by Claude. react-markdown does not render raw HTML. */
+/** Text written by Gemini. react-markdown does not render raw HTML. */
 export function Prose({ children }: { children: string }) {
   return <div className="prose-plain"><Markdown>{children}</Markdown></div>;
 }

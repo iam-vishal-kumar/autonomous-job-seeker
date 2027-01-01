@@ -13,7 +13,7 @@ State of the repository before implementation started, 31 December 2026.
 
 | Available | Missing |
 | --- | --- |
-| Windows 11, Python 3.12, uv, Node.js 22, npm, Git, Chrome, Edge | Docker, WSL, PostgreSQL, Redis, a Claude API key, OAuth credentials |
+| Windows 11, Python 3.12, uv, Node.js 22, npm, Git, Chrome, Edge | Docker, WSL, PostgreSQL, Redis, an AI API key, OAuth credentials |
 
 ## What followed from this
 

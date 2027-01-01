@@ -145,7 +145,7 @@ def test_export_handles_markup_and_unicode():
 def test_ai_only_features_say_what_is_missing(seeker, job_ids):
     for path in ("/resumes/cover-letters/generate",):
         error = seeker("POST", path, 503, json={"job_id": job_ids[0]})["error"]
-        assert error["code"] == "ai_not_configured" and "ANTHROPIC_API_KEY" in error["message"]
+        assert error["code"] == "ai_not_configured" and "GEMINI_API_KEY" in error["message"]
     assert (
         seeker("POST", "/interviews/mock", 503, json={"role": "Tester"})["error"]["code"]
         == "ai_not_configured"

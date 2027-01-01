@@ -213,14 +213,14 @@ def test_follow_up_without_a_mailbox(seeker):
     assert run["status"] == "completed" and any("onnect" in w for w in run["result"]["warnings"])
 
 
-def test_profile_analysis_with_claude(seeker, claude):
+def test_profile_analysis_with_gemini(seeker, gemini):
     run = detail(seeker, start(seeker, "profile_analysis")["id"])
     assert run["status"] == "completed" and run["result"]["review"]["overview"]
     assert run["tasks"][-1]["input_tokens"] == 100 and run["tasks"][-1]["output_tokens"] == 20
 
 
-def test_application_with_claude_writes_letter(seeker, job_ids, claude):
-    claude.answers["letter"] = {
+def test_application_with_gemini_writes_letter(seeker, job_ids, gemini):
+    gemini.answers["letter"] = {
         "letter": "Dear Blue Harbor team, I built REST APIs with FastAPI at Acme Labs.",
         "requirements_referenced": ["FastAPI"],
     }
@@ -229,22 +229,24 @@ def test_application_with_claude_writes_letter(seeker, job_ids, claude):
     assert approval["payload"]["cover_letter"].startswith("Dear Blue Harbor")
 
 
-def test_career_coach_uses_only_its_own_tools(seeker, job_ids, claude):
-    claude.script = [
-        claude.message([
-            {"type": "tool_use", "id": "a", "name": "read_authorized_records", "input": {"entity": "skill_gaps"}},
-            {"type": "tool_use", "id": "b", "name": "submit_approved_application", "input": {"application_id": str(uuid.uuid4())}},
-        ], "tool_use"),
-        claude.message([{"type": "text", "text": "# Plan\nLearn Kubernetes."}]),
+def test_career_coach_uses_only_its_own_tools(seeker, job_ids, gemini):
+    gemini.script = [
+        gemini.interaction([
+            {"type": "function_call", "id": "a", "name": "read_authorized_records", "arguments": {"entity": "skill_gaps"}},
+            {"type": "function_call", "id": "b", "name": "submit_approved_application", "arguments": {"application_id": str(uuid.uuid4())}},
+            {"type": "function_call", "id": "c", "name": "get_candidate_profile", "arguments": {}},
+        ], "requires_action"),
+        gemini.answer("# Plan\nLearn Kubernetes."),
     ]  # fmt: skip
     run = detail(seeker, start(seeker, "career_plan")["id"])
     assert run["status"] == "completed", run["error"]
     assert run["result"]["plan"].startswith("# Plan")
-    offered = {t["name"] for t in claude.requests[0]["tools"]}
+    offered = {t["name"] for t in gemini.requests[0]["tools"]}
     assert offered == {"get_candidate_profile", "search_jobs", "get_job_details", "read_authorized_records"}
-    results = claude.requests[1]["messages"][-1]["content"]
-    assert results[0]["is_error"] is False and "Kubernetes" in results[0]["content"]
+    results = [s for s in gemini.requests[1]["input"] if s["type"] == "function_result"]
+    assert results[0]["is_error"] is False and "Kubernetes" in results[0]["result"][0]["text"]
     assert results[1]["is_error"] is True
+    assert "Acme Labs" in results[2]["result"][0]["text"] and "Asha" not in results[2]["result"][0]["text"]
     with session_scope() as db:
         assert (
             db.scalar(select(McpToolAuditLog).where(McpToolAuditLog.tool == "submit_approved_application"))

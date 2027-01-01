@@ -103,7 +103,7 @@ def original_file(version_id: uuid.UUID, user: CurrentUser, db: Db):
 
 @router.post("/versions/{version_id}/analyze", dependencies=[Expensive])
 def analyze(version_id: uuid.UUID, user: CurrentUser, db: Db) -> VersionOut:
-    """Read the uploaded file again, with Claude when it is configured."""
+    """Read the uploaded file again, with Gemini when it is configured."""
     return resumes.reparse(db, user.id, version_id)
 
 

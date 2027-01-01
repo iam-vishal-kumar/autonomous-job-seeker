@@ -114,7 +114,7 @@ The browser still only talks to the Vercel address, so cookies work unchanged. T
 
 | Feature | Settings | Where to get them |
 | --- | --- | --- |
-| Claude | `ANTHROPIC_API_KEY` | https://platform.claude.com/ |
+| Gemini | `GEMINI_API_KEY` | https://aistudio.google.com/apikey |
 | Gmail, Google Calendar | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud Console, OAuth client of type *Web application*, with the Gmail and Calendar APIs enabled |
 | Outlook, Microsoft Calendar | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | Microsoft Entra admin center, app registration |
 | Adzuna jobs | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | https://developer.adzuna.com/ |
@@ -122,3 +122,5 @@ The browser still only talks to the Vercel address, so cookies work unchanged. T
 | Direct submission | `GREENHOUSE_SUBMIT_KEYS` | The employer that owns the Greenhouse board |
 
 Register these redirect addresses with Google and Microsoft: `<SITE_URL>/api/v1/integrations/google/callback` and `<SITE_URL>/api/v1/integrations/microsoft/callback`. Google reviews apps that read Gmail before people outside your test users can connect. Restart the containers after changing `.env`.
+
+If other people will use your site, use a Gemini key with billing turned on. Google asks developers not to send personal information to the free service, and requires the paid one for users in the European Economic Area, Switzerland and the United Kingdom. See the [Gemini API terms](https://aistudio.google.com/docs/terms).

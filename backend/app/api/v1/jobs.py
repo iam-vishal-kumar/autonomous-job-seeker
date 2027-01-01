@@ -125,5 +125,5 @@ def get_match(job_id: uuid.UUID, user: CurrentUser, db: Db) -> MatchOut:
 
 @match_router.post("/{job_id}/analyze", dependencies=[Expensive])
 def analyze(job_id: uuid.UUID, user: CurrentUser, db: Db) -> MatchOut:
-    """Ask Claude how the background fits the work. Shown next to the score, which it does not change."""
+    """Ask Gemini how the background fits the work. Shown next to the score, which it does not change."""
     return matches.analyze(db, user.id, job_id)

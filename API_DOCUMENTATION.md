@@ -85,7 +85,7 @@ A record of another user answers `404`, the same as one that does not exist. A f
 | `GET` | `/api/v1/resumes/versions/{version_id}` | Get Version |  |  |
 | `GET` | `/api/v1/resumes/versions/{version_id}/export` | Export |  | `format`, `inline` |
 | `GET` | `/api/v1/resumes/versions/{version_id}/file` | The uploaded file, unchanged. |  |  |
-| `POST` | `/api/v1/resumes/versions/{version_id}/analyze` | Read the uploaded file again, with Claude when it is configured. |  |  |
+| `POST` | `/api/v1/resumes/versions/{version_id}/analyze` | Read the uploaded file again, with Gemini when it is configured. |  |  |
 | `POST` | `/api/v1/resumes/versions/{version_id}/import` | Copy what was read into the profile. Only adds; existing entries are left alone. |  |  |
 | `GET` | `/api/v1/resumes/{resume_id}` | Get Resume |  |  |
 | `DELETE` | `/api/v1/resumes/{resume_id}` | Delete Resume |  |  |
@@ -111,7 +111,7 @@ A record of another user answers `404`, the same as one that does not exist. A f
 | --- | --- | --- | --- | --- |
 | `POST` | `/api/v1/matches/refresh` | Score every active job against the current profile. |  |  |
 | `GET` | `/api/v1/matches/{job_id}` | Get Match |  |  |
-| `POST` | `/api/v1/matches/{job_id}/analyze` | Ask Claude how the background fits the work. Shown next to the score, which it does not change. |  |  |
+| `POST` | `/api/v1/matches/{job_id}/analyze` | Ask Gemini how the background fits the work. Shown next to the score, which it does not change. |  |  |
 
 ## agents
 

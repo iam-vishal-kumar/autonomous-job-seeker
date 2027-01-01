@@ -27,13 +27,13 @@ uv run --directory backend pytest -m live
 | `test_profile_and_resumes.py` | Profile, uploads, versions, export |
 | `test_jobs.py` | Providers, cleaning, duplicates, search, scoring |
 | `test_applications.py` | Statuses, approvals, submission, reminders |
-| `test_ai.py` | Claude requests and the check against invented facts |
+| `test_ai.py` | Gemini requests, which personal details are left out, the check against invented facts |
 | `test_agents.py` | Every workflow, pause and resume, retries, limits |
 | `test_mcp.py` | Every server over HTTP and stdio, scopes, audit |
 | `test_workers.py` | Schedules, locks, duplicate tasks, dead letters |
 | `test_integrations.py` | OAuth, Gmail, Microsoft, calendars |
 
-Claude, Greenhouse submission, Google and Microsoft are replaced by local stand-ins at the network level. These tests show that the app sends the right requests and handles the answers. They do not show that your credentials work.
+Gemini, Greenhouse submission, Google and Microsoft are replaced by local stand-ins at the network level. These tests show that the app sends the right requests and handles the answers. They do not show that your credentials work.
 
 ## Frontend
 

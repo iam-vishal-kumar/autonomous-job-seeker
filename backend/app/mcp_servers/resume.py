@@ -19,7 +19,7 @@ class ResumeResult(BaseModel):
     version: int
     title: str
     kind: str
-    generator: str = Field(description="profile (no AI), claude, user or upload")
+    generator: str = Field(description="profile (no AI), gemini, user or upload")
     note: str | None
     content: ResumeContent
 

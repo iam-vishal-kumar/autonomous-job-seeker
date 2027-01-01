@@ -76,7 +76,7 @@ Admin = Annotated[User, Depends(require_admin)]
 
 
 def limit_expensive(user: CurrentUser) -> None:
-    """For routes that call Claude or external sites."""
+    """For routes that call Gemini or external sites."""
     _limit(f"expensive:{user.id}", 20)
 
 

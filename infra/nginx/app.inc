@@ -25,7 +25,7 @@ location = /nginx-health {
 
 location /api/ {
     limit_req zone=api burst=60 nodelay;
-    # Discovering jobs and writing with Claude can take minutes.
+    # Discovering jobs and writing with Gemini can take minutes.
     proxy_read_timeout 200s;
     proxy_pass http://$backend;
 }

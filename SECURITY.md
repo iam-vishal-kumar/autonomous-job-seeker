@@ -25,7 +25,11 @@ All secrets are in `.env`, which Git ignores. `backend/scripts/generate_env.py` 
 
 ## Your data and other companies
 
-With a Claude API key, the text needed for each task (parts of the profile, resume, job description or email) goes to the Claude API. Claude Opus 5.6 needs 30-day data retention at Anthropic. Mailbox access reads messages that look like recruitment email. Deleting an account removes its records and files, but not backups or what employers already received.
+With a Gemini API key, the text needed for each task (parts of the profile, resume, job description or email) goes to Google. Names, phone numbers, email addresses and personal links from the profile are left out. Work history, education and the text of uploaded resumes are still sent and can identify a person.
+
+**Free and paid keys differ.** With a free key, Google may use what is sent to improve its products, and people at Google may read it. Google asks developers not to send personal information to the free service. With billing turned on, Google does not use the content for that. Use a free key for trying the app with sample data, or if you accept this for your own resume.
+
+Mailbox access reads messages that look like recruitment email. Deleting an account removes its records and files, but not backups or what employers already received.
 
 ## Known limits
 

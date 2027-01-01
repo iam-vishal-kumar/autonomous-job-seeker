@@ -220,7 +220,7 @@ def send_approved(db: Session, user_id: uuid.UUID, draft_id: uuid.UUID, transpor
 
 class FollowUp(BaseModel):
     subject: str
-    body: str = Field(description="Under 130 words, plain text, with greeting and sign-off")
+    body: str = Field(description="Under 130 words, plain text, starts with a greeting, no sign-off")
 
 
 def write_follow_up(
@@ -233,7 +233,7 @@ def write_follow_up(
         .order_by(EmailMessage.received_at.desc()).limit(5)
     ).all()  # fmt: skip
     facts = {
-        "candidate": snap["full_name"], "job": app.job.title, "company": app.job.company, "status": app.status,
+        "job": app.job.title, "company": app.job.company, "status": app.status,
         "applied_on": app.submitted_at.date().isoformat() if app.submitted_at else None,
     }  # fmt: skip
     emails = "\n\n".join(
@@ -243,7 +243,7 @@ def write_follow_up(
     draft, _ = ai.generate(
         f"{ai.as_json(facts)}\n\n{emails}\n\nWrite {purpose or 'a short, polite follow-up about this application'}.",
         FollowUp,
-        system="You write short emails to recruiters for the candidate. Mention only facts given to you.",
+        system="You write short emails to recruiters for the candidate. Mention only facts given to you. Stop after the last sentence: the sign-off and name are added later.",
     )
     if made_up := unsupported(
         draft.body, f"{ai.as_json(facts)}\n{emails}", [s["name"] for s in snap["skills"]]
@@ -255,7 +255,7 @@ def write_follow_up(
         user_id,
         to=to,
         subject=draft.subject,
-        body=draft.body,
+        body=ai.signed(draft.body, snap["full_name"]),
         application_id=application_id,
-        generator="claude",
+        generator="gemini",
     )

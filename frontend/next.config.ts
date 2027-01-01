@@ -22,7 +22,7 @@ const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   agentRules: false,
-  // Writing with Claude and discovering jobs can take a few minutes.
+  // Writing with Gemini and discovering jobs can take a few minutes.
   experimental: { proxyTimeout: 200_000, agentUpgrade: false },
   rewrites: async () => [{ source: "/api/:path*", destination: `${api}/api/:path*` }],
   headers: async () => [

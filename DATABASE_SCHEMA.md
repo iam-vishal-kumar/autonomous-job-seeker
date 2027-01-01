@@ -74,8 +74,8 @@ Every table that holds personal data has a `user_id` that is deleted with the us
 | `updated_at` | `TIMESTAMP WITH TIME ZONE` | yes |  |
 
 - Unique: `email`
-- Check: `role IN ('user', 'admin')`
 - Check: `email = lower(email)`
+- Check: `role IN ('user', 'admin')`
 
 ## automation_schedules
 
@@ -101,10 +101,10 @@ Every table that holds personal data has a `user_id` that is deleted with the us
 | `updated_at` | `TIMESTAMP WITH TIME ZONE` | yes |  |
 
 - Check: `min_match_score BETWEEN 0 AND 100`
-- Check: `max_applications_per_day BETWEEN 0 AND 25`
-- Check: `hour BETWEEN 0 AND 23`
 - Check: `weekday BETWEEN 0 AND 6`
+- Check: `max_applications_per_day BETWEEN 0 AND 25`
 - Check: `frequency IN ('manual', 'daily', 'weekly')`
+- Check: `hour BETWEEN 0 AND 23`
 - Index: `enabled, next_run_at`
 - Index: `user_id`
 

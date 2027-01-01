@@ -6,7 +6,7 @@ Last updated 1 January 2027.
 
 | Check | Result |
 | --- | --- |
-| Backend tests, with real PostgreSQL 16 | 158 passed |
+| Backend tests, with real PostgreSQL 16 | 173 passed |
 | Job board tests against the live services | 5 of 5 passed |
 | Frontend component and API client tests | 24 passed |
 | Browser tests against the production build (desktop and mobile, with axe) | 6 passed |
@@ -15,13 +15,15 @@ Last updated 1 January 2027.
 | Fresh copy started with the README commands | Ready in 78 seconds with an empty database, and both main browser journeys passed |
 | One real search with a test profile | 611 new jobs, then 272 scored and 3 applications prepared up to approval |
 
+The job board, browser and fresh start checks ran before the switch to Gemini, which changed only wording on the pages. CI runs the browser tests again.
+
 ## Not verified
 
 | Part | What was checked instead | How to verify it |
 | --- | --- | --- |
 | Docker images, Compose, HTTPS | Compose schema, Nginx syntax, image names exist, frontend production build runs | Push to GitHub (CI builds and tests the containers) or `docker compose up -d --build` |
 | Real Redis | All tests ran against a stand-in with the same protocol | CI uses real Redis |
-| Claude | Requests and answers against a local stand-in | Set `ANTHROPIC_API_KEY`, then start **Review my profile** |
+| Gemini | Requests and answers against a local stand-in. Google's real server was reached with an invalid key, and the app reported that correctly | Set `GEMINI_API_KEY`, then start **Review my profile** |
 | Google and Microsoft sign-in, email, calendar | Same | Set the credentials, then connect an account in Integrations |
 | Adzuna, USAJOBS | Same | Set the keys, then look at Jobs → Sources |
 | Direct submission to Greenhouse | Same | Needs a key from an employer |
@@ -34,6 +36,7 @@ Last updated 1 January 2027.
 - A run that is retried continues with the profile it started with. Start a new run after changing the profile.
 - The token count of an agent run leaves out what MCP servers use for writing.
 - Skills are recognised from a built-in list, so scores are weaker for professions outside technology.
+- Free Gemini keys have limits per minute and per day. The app retries short limits by itself and explains a used-up daily quota.
 - A slow job board can time out. The search then continues with the others and shows the error under Sources.
 
 ## Acceptance
@@ -54,12 +57,12 @@ Last updated 1 January 2027.
 | 12 | Application tracking, history, notes, reminders | Done |
 | 13 | Scheduled automation, locks, dead letters | Done |
 | 14 | Email and calendar | Built; needs credentials to verify |
-| 15 | Resumes and letters written by Claude | Built; needs a key to verify |
+| 15 | Resumes and letters written by Gemini | Built; needs a key to verify |
 | 16 | Docker and deployment | Written; not yet run |
 | 17 | Tests and documentation | Done |
 
 ## Next steps
 
-1. Commit and push, then read the CI result, above all the `docker` job.
-2. Add a Claude key and try each workflow marked “Needs Claude”.
+1. Read the CI result of the pull request, above all the `docker` job.
+2. Add a Gemini key and try each workflow marked “Needs Gemini”.
 3. Add Google or Microsoft credentials and connect a test mailbox.

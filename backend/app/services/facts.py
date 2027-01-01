@@ -1,6 +1,6 @@
 """Checks generated text against what the candidate actually told us.
 
-The prompt asks Claude not to invent anything. This is the part that does not rely on asking.
+The prompt asks Gemini not to invent anything. This is the part that does not rely on asking.
 """
 
 import json

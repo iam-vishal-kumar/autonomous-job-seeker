@@ -54,7 +54,7 @@ def agent_center(user: CurrentUser, db: Db) -> AgentCenter:
     nothing = {"completed": 0, "failed": 0, "last_used_at": None, "last_status": None}
     settings = get_settings()
     return AgentCenter(
-        ai_configured=settings.ai_configured, model=settings.anthropic_model,
+        ai_configured=settings.ai_configured, model=settings.gemini_model,
         agents=[{**a, **counts.get(a["key"], nothing)} for a in describe()],
         workflows=[{"key": k, "description": v, "needs_ai": k in runs.AI_WORKFLOWS} for k, v in runs.WORKFLOWS.items()],
     )  # fmt: skip

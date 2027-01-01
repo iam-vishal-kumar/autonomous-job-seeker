@@ -157,11 +157,19 @@ def parse_basic(text: str) -> ParsedResume:
 
 
 def parse_with_ai(text: str) -> tuple[ParsedResume, str]:
+    basic = parse_basic(text)
+    shared = text
+    for found in (basic.phone, basic.linkedin_url, basic.github_url):
+        if found:  # contact details are read here and not sent
+            shared = shared.replace(found.removeprefix("https://"), "(hidden)")
     parsed, model = ai.generate(
-        f"{ai.tagged('resume_text', text)}\n\nExtract this resume into the given structure.",
+        f"{ai.tagged('resume_text', shared)}\n\nExtract this resume into the given structure.",
         ParsedResume,
         system="You extract resumes. Copy wording from the resume. Leave a field null or a list empty when the resume "
         "does not state it. Only list a skill the resume names. Do not infer skills from job titles.",
+    )
+    parsed = parsed.model_copy(
+        update={f: getattr(basic, f) for f in ("email", "phone", "linkedin_url", "github_url")}
     )
     return keep_supported(parsed, text), model
 

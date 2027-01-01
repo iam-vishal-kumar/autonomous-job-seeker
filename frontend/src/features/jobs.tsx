@@ -136,12 +136,12 @@ function MatchSection({ job, match }: { job: Job; match: Match }) {
       <Bullets title="Suggestions" items={match.recommendations} />
       {ai ? (
         <div className="space-y-3 rounded-lg bg-accent/60 p-3">
-          <p className="flex items-center gap-1.5 text-sm font-medium"><Sparkles className="size-4 text-brand" />Claude’s reading</p>
+          <p className="flex items-center gap-1.5 text-sm font-medium"><Sparkles className="size-4 text-brand" />Gemini’s reading</p>
           <p className="text-sm">{ai.summary}</p>
           <Bullets title="Strengths" items={ai.strengths} /><Bullets title="Concerns" items={ai.concerns} />
           <Bullets title="Transferable experience" items={ai.transferable} /><Bullets title="Lead with" items={ai.application_focus} />
         </div>
-      ) : <BusyButton size="sm" variant="outline" busy={analyze.isPending} onClick={() => analyze.mutate()}><Sparkles />Deeper analysis with Claude</BusyButton>}
+      ) : <BusyButton size="sm" variant="outline" busy={analyze.isPending} onClick={() => analyze.mutate()}><Sparkles />Deeper analysis with Gemini</BusyButton>}
       <p className="text-xs text-muted-foreground">The score compares the listing with your profile. It does not predict whether you will be hired.</p>
     </section>
   );

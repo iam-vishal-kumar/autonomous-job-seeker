@@ -585,7 +585,7 @@ export interface paths {
         put?: never;
         /**
          * Analyze
-         * @description Read the uploaded file again, with Claude when it is configured.
+         * @description Read the uploaded file again, with Gemini when it is configured.
          */
         post: operations["analyze_api_v1_resumes_versions__version_id__analyze_post"];
         delete?: never;
@@ -827,7 +827,7 @@ export interface paths {
         put?: never;
         /**
          * Analyze
-         * @description Ask Claude how the background fits the work. Shown next to the score, which it does not change.
+         * @description Ask Gemini how the background fits the work. Shown next to the score, which it does not change.
          */
         post: operations["analyze_api_v1_matches__job_id__analyze_post"];
         delete?: never;

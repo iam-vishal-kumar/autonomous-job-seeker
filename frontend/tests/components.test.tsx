@@ -104,10 +104,10 @@ describe("pages use the API", () => {
     await waitFor(() => expect(screen.getByTestId("jobs_discovered")).toHaveTextContent("299"));
     expect(await screen.findByText("No jobs scored yet. Find jobs first.")).toBeVisible();
   });
-  it("blocks AI workflows and says why when Claude is not connected", async () => {
+  it("blocks AI workflows and says why when Gemini is not connected", async () => {
     serve({ ...signedIn, "GET /agents": { body: { ai_configured: false, model: "m", agents: [], workflows: [{ key: "job_search", description: "", needs_ai: false }, { key: "career_plan", description: "", needs_ai: true }] } } });
     show(<AgentsPage />);
-    expect(await screen.findByText("Claude is not connected.")).toBeVisible();
+    expect(await screen.findByText("Gemini is not connected.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Start: Career plan" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Start: Find jobs" })).toBeEnabled();
   });

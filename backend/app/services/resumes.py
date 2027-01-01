@@ -288,14 +288,14 @@ class TailoredResume(BaseModel):
 
 
 def _tailor(snap: dict, base: dict, job: Job | None) -> tuple[dict, str, list[str]]:
-    """Let Claude reword and reorder. Employers, titles and dates always come from the database."""
+    """Let Gemini reword and reorder. Employers, titles and dates always come from the database."""
     target = (
         f"Tailor the resume to this job.\n{ai.tagged('job_listing', _job_text(job))}"
         if job
         else f"Write a strong general resume for these target roles: {', '.join(snap['target_roles']) or 'not stated'}."
     )
     answer, model = ai.generate(
-        f"<candidate>\n{ai.as_json(snap)}\n</candidate>\n\n{target}",
+        f"{ai.candidate(snap)}\n\n{target}",
         TailoredResume,
         system="You write resumes that applicant tracking systems read easily. Start bullets with a verb. Keep every "
         "number exactly as given and add none. Use the listing's own words for a skill only if the candidate has it. "
@@ -354,9 +354,9 @@ def generate_resume(
         "Built from your profile without AI",
     )
     if use_ai and get_settings().ai_configured:
-        db.commit()  # do not hold a transaction open while Claude works
+        db.commit()  # do not hold a transaction open while Gemini works
         content, model, notes = _tailor(snap, content, job)
-        generator, note = "claude", "; ".join(notes) or None
+        generator, note = "gemini", "; ".join(notes) or None
     kind = "job_specific" if job else "general"
     query = select(Resume).where(Resume.user_id == user_id, Resume.kind == kind)
     query = query.where(Resume.job_id == job.id if job else Resume.job_id.is_(None))
@@ -379,7 +379,7 @@ def edit_resume(
 
 
 class LetterDraft(BaseModel):
-    letter: str = Field(description="180 to 300 words, greeting to sign-off, plain text")
+    letter: str = Field(description="180 to 300 words, plain text, starts with a greeting, no sign-off")
     requirements_referenced: list[str] = Field(
         description="Requirements from the listing that the letter addresses"
     )
@@ -422,20 +422,21 @@ def generate_cover_letter(db: Session, user_id: uuid.UUID, job_id: uuid.UUID) ->
     listing = _job_text(job)
     source = f"{fact_text(snap)}\n{listing}"
     own = [s["name"] for s in snap["skills"]]
-    prompt = f"<candidate>\n{ai.as_json(snap)}\n</candidate>\n\n{ai.tagged('job_listing', listing)}\n\nWrite the cover letter."
+    prompt = f"{ai.candidate(snap)}\n\n{ai.tagged('job_listing', listing)}\n\nWrite the cover letter."
     feedback = ""
     for _ in range(2):
         draft, model = ai.generate(
             prompt + feedback,
             LetterDraft,
             system="You write cover letters in the candidate's voice. Connect two or three real requirements of the listing "
-            "to things the candidate has done. If they lack something, do not claim it. No placeholders in brackets.",
+            "to things the candidate has done. If they lack something, do not claim it. No placeholders in brackets. "
+            "Stop after the last paragraph: the sign-off and name are added later.",
         )
         # Numbers may come from the listing. Skills must be the candidate's, or named as the listing's need.
         problems = unsupported(draft.letter, source, own)
         if not problems and not re.search(r"\[[^\]]{2,40}\]", draft.letter):
-            return save_cover_letter(db, user_id, job_id, draft.letter.strip(), generator="claude", model=model,
+            return save_cover_letter(db, user_id, job_id, ai.signed(draft.letter, snap["full_name"]), generator="gemini", model=model,
                                      requirements=draft.requirements_referenced)  # fmt: skip
         feedback = f"\n\nA previous draft used details that are not in the data ({', '.join(problems) or 'bracket placeholders'}). Leave them out."
-    raise UpstreamError("Claude's letter kept including details that are not in your profile, so it was discarded",
+    raise UpstreamError("Gemini's letter kept including details that are not in your profile, so it was discarded",
                         code="ai_unsupported_claims")  # fmt: skip

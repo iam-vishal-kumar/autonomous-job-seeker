@@ -67,7 +67,7 @@ function VersionView({ id, resume, onVersion, onGone }: { id: string; resume: Re
   const version = useApi<Version>(`/resumes/versions/${id}`);
   const [editing, setEditing] = useState(false);
   const save = useAction((content: ResumeContent) => api.post<Version>(`/resumes/${resume.id}/versions`, { content }), { success: (v) => `Saved as version ${v.version}`, onDone: (v) => { setEditing(false); onVersion(v.id); } });
-  const analyze = useAction(() => api.post(`/resumes/versions/${id}/analyze`), { success: "Claude read the resume again" });
+  const analyze = useAction(() => api.post(`/resumes/versions/${id}/analyze`), { success: "Gemini read the resume again" });
   const toProfile = useAction(() => api.post<Record<string, number>>(`/resumes/versions/${id}/import`), { success: (added) => { const n = Object.values(added).reduce((a, b) => a + b, 0); return n ? `${n} items added to your profile. Please check them.` : "Your profile already has all of this."; } });
   const primary = useAction(() => api.post(`/resumes/${resume.id}/primary`), { success: "This is now your main resume" });
   const remove = useAction(() => api.delete(`/resumes/${resume.id}`), { success: "Resume deleted", onDone: onGone });
@@ -79,7 +79,7 @@ function VersionView({ id, resume, onVersion, onGone }: { id: string; resume: Re
   return (
     <Panel>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="mr-auto min-w-0"><h2 className="truncate font-semibold">{resume.title}</h2><p className="text-xs text-muted-foreground">Version {v.version} · {date(v.created_at)} · {{ upload: "uploaded", user: "edited by you", profile: "built from your profile" }[v.generator] ?? "written with Claude"}</p></div>
+        <div className="mr-auto min-w-0"><h2 className="truncate font-semibold">{resume.title}</h2><p className="text-xs text-muted-foreground">Version {v.version} · {date(v.created_at)} · {{ upload: "uploaded", user: "edited by you", profile: "built from your profile" }[v.generator] ?? "written with Gemini"}</p></div>
         <Choice aria-label="Version" className="w-36" value={id} onChange={onVersion} options={[...resume.versions].sort((a, b) => b.version - a.version).map((x) => ({ value: x.id, label: `Version ${x.version}` }))} />
         <Button size="sm" variant="outline" onClick={() => setEditing(!editing)}><Pencil />Edit</Button>
         <DropdownMenu>
@@ -94,7 +94,7 @@ function VersionView({ id, resume, onVersion, onGone }: { id: string; resume: Re
       <div className="mb-4 flex flex-wrap gap-2">
         {!resume.is_primary && <BusyButton size="xs" variant="secondary" busy={primary.isPending} onClick={() => primary.mutate()}><Star />Make main resume</BusyButton>}
         {uploaded && <BusyButton size="xs" variant="secondary" busy={toProfile.isPending} onClick={() => toProfile.mutate()}><UserCheck />Copy into my profile</BusyButton>}
-        {uploaded && <BusyButton size="xs" variant="secondary" busy={analyze.isPending} onClick={() => analyze.mutate()}><Sparkles />Read again with Claude</BusyButton>}
+        {uploaded && <BusyButton size="xs" variant="secondary" busy={analyze.isPending} onClick={() => analyze.mutate()}><Sparkles />Read again with Gemini</BusyButton>}
         <Confirm title="Delete this resume?" description="All its versions are deleted. A resume that is attached to an application is kept." confirm="Delete resume" danger onConfirm={() => remove.mutate()}><Button size="xs" variant="ghost" className="text-destructive"><Trash2 />Delete</Button></Confirm>
       </div>
       {v.note && <p className="mb-4 rounded-lg bg-muted p-3 text-sm">{v.note}</p>}
@@ -157,10 +157,10 @@ function Letters() {
         <Field label="Job">{(p) => <Choice {...p} value={job} onChange={(id) => set({ job: id })} options={(jobs.data?.items ?? []).map((j) => ({ value: j.id, label: `${j.title} – ${j.company}` }))} />}</Field>
         {job ? (
           <div className="mt-4 space-y-3">
-            <Field label="Letter" hint={latest ? `Version ${latest.version} · ${latest.generator === "user" ? "written by you" : "written with Claude"}` : "Write your own, or let Claude draft one from your profile."}>{(p) => <Textarea {...p} rows={16} value={text} onChange={(e) => setDraft({ from: key, text: e.target.value })} />}</Field>
+            <Field label="Letter" hint={latest ? `Version ${latest.version} · ${latest.generator === "user" ? "written by you" : "written with Gemini"}` : "Write your own, or let Gemini draft one from your profile."}>{(p) => <Textarea {...p} rows={16} value={text} onChange={(e) => setDraft({ from: key, text: e.target.value })} />}</Field>
             <div className="flex flex-wrap gap-2">
               <BusyButton busy={save.isPending} disabled={!text.trim() || text === latest?.content} onClick={() => save.mutate()}>Save as new version</BusyButton>
-              <BusyButton variant="outline" busy={write.isPending} onClick={() => write.mutate()}><Sparkles />{latest ? "Write a new draft with Claude" : "Draft with Claude"}</BusyButton>
+              <BusyButton variant="outline" busy={write.isPending} onClick={() => write.mutate()}><Sparkles />{latest ? "Write a new draft with Gemini" : "Draft with Gemini"}</BusyButton>
               <Button variant="ghost" disabled={!text} onClick={() => void navigator.clipboard.writeText(text).then(() => toast.success("Copied"), () => toast.error("Could not copy"))}>Copy</Button>
             </div>
           </div>

@@ -70,8 +70,8 @@ def _sample(schema: dict, defs: dict):
     return {"string": "Sample text", "integer": 5, "number": 5.0, "boolean": True}.get(kind)
 
 
-class FakeClaude:
-    """Speaks enough of the Messages API to test how we call it. It proves nothing about the model's answers."""
+class FakeGemini:
+    """Speaks enough of the Interactions API to test how we call it. It proves nothing about the model's answers."""
 
     def __init__(self):
         self.reset()
@@ -105,9 +105,25 @@ class FakeClaude:
         self.server.shutdown()
 
     @staticmethod
-    def message(content: list[dict], stop_reason: str = "end_turn") -> dict:
-        return {"id": "msg_test", "type": "message", "role": "assistant", "model": "claude-opus-5-6", "content": content,
-                "stop_reason": stop_reason, "stop_sequence": None, "usage": {"input_tokens": 100, "output_tokens": 20}}  # fmt: skip
+    def answer(text: str, status: str = "completed") -> dict:
+        return FakeGemini.interaction([{"type": "model_output", "content": [{"type": "text", "text": text}]}], status)
+
+    @staticmethod
+    def call(name: str, arguments: dict, call_id: str = "c1") -> dict:
+        """What Gemini sends when it wants a tool: a signed thought, then the call."""
+        return FakeGemini.interaction([
+            {"type": "thought", "signature": "c2lnbmVk"},
+            {"type": "function_call", "id": call_id, "name": name, "arguments": arguments, "signature": "Y2FsbA=="},
+        ], "requires_action")  # fmt: skip
+
+    @staticmethod
+    def error(status: int, code: str, message: str = "no") -> tuple[int, dict]:
+        return status, {"error": {"code": code, "message": message}}
+
+    @staticmethod
+    def interaction(steps: list[dict], status: str) -> dict:
+        return {"id": "test", "status": status, "model": "gemini-helium", "steps": steps,
+                "usage": {"total_input_tokens": 100, "total_output_tokens": 15, "total_thought_tokens": 5}}  # fmt: skip
 
     def _respond(self, body: dict, headers: dict) -> tuple[int, dict]:
         self.requests.append(body)
@@ -115,11 +131,11 @@ class FakeClaude:
         if self.script:
             step = self.script.pop(0)
             return step if isinstance(step, tuple) else (200, step)
-        schema = (body.get("output_config") or {}).get("format", {}).get("schema")
+        schema = (body.get("response_format") or {}).get("schema")
         if not schema:
-            return 200, self.message([{"type": "text", "text": "Plain answer"}])
+            return 200, self.answer("Plain answer")
         answer = _sample(schema, schema.get("$defs", {}))
         for key, fields in self.answers.items():
             if key in schema["properties"]:
                 answer |= fields
-        return 200, self.message([{"type": "text", "text": json.dumps(answer)}])
+        return 200, self.answer(json.dumps(answer))

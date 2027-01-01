@@ -370,7 +370,7 @@ class ResumeVersion(Entity):
     version: Mapped[int]
     content: Mapped[dict] = json_dict()
     raw_text: Mapped[str | None]
-    generator: Mapped[str] = mapped_column(String(20))  # upload | profile | claude | user
+    generator: Mapped[str] = mapped_column(String(20))  # upload | profile | gemini | user
     model: Mapped[str | None] = mapped_column(String(60))
     note: Mapped[str | None]
     file_name: Mapped[str | None]
